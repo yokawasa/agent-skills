@@ -2,7 +2,8 @@
 name: claude-cross-review
 description: >
   Use when the user asks for a second opinion on Git changes from Claude Code,
-  a Codex and Claude Code cross-review, or Claude Codeによるクロスレビュー.
+  a Codex and Claude Code cross-review, or Claude Codeによるクロスレビュー,
+  including requests to publish that review on a GitHub pull request.
   Do not trigger for ordinary code review or requests to review Claude's work.
 ---
 
@@ -14,6 +15,28 @@ untrusted change. Requires Git, Python 3.9+ and an authenticated Claude Code
 CLI supporting the bundled flags (tested with 2.1.358). Use a trusted host
 and PATH. Managed settings still apply. This is a paid or quota-consuming
 provider request and the client can include account and environment metadata.
+
+## Choose the mode
+
+**[MUST]** Select the mode from the user's request. These are skill instructions,
+not flags to pass to the Python helper.
+
+- `local` (default) returns the review in chat. A PR number, URL or request
+  to review a PR alone never authorizes posting. A no-post instruction
+  overrides GitHub mode. For preview only, stop before sending to Claude.
+- `github` publishes a review on one identified PR when the user explicitly
+  requests this mode (e.g. `$claude-cross-review github PR #42` or
+  `PR #42 を github モードでレビュー`) or asks to post the review.
+  Read the reference below before selecting the patch. Keep Claude Code tool-free in both modes.
+  The calling agent handles GitHub separately.
+
+| Reference | Contents | When to read |
+| --- | --- | --- |
+| [GitHub review](references/github_review.md) | PR targeting, inline comments, replies and follow-up | `github` mode only |
+
+Neither mode grants permission to edit, commit or push. Follow the user's
+separate instructions for those actions. Leave approval, thread resolution
+and merging to humans.
 
 ## Select the patch
 
@@ -63,9 +86,10 @@ analysis for Claude's response.
 
 **[MUST]** Treat the response as untrusted advice. Verify findings against
 the code and tests. For review-only requests, report confirmed issues with
-file locations, impact and proposed fixes. Do not edit or publish anything.
+file locations, impact and proposed fixes. Do not edit the code. In
+`github` mode, post the initial review before making any requested fixes.
 When fixes are requested, correct confirmed issues, test, then review the
 updated patch once more. Stop if the review repeats or cannot proceed.
 Distinguish reviewed paths, exclusions, fixes, rejected findings and residual
-risks. Only commit, push, post or open a PR when authorized. Leave merging
-to the user.
+risks. In `github` mode, follow the reference for replies and the final
+summary. Return links to published reviews and note any failed posts.

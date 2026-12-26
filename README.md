@@ -39,7 +39,30 @@ For a Claude Code review from Codex:
 npx skills add yokawasa/agent-skills --skill claude-cross-review
 ```
 
-Example request: `$claude-cross-review Review this branch against origin/main and verify findings without editing files.`
+**Local mode** (default) keeps the review in chat.
+
+```text
+$claude-cross-review Review this branch against origin/main and verify findings without editing files.
+```
+
+**GitHub mode** posts a comment-only review through your connected GitHub
+account. Replace the example PR with your own.
+
+```text
+$claude-cross-review github https://github.com/OWNER/REPO/pull/123
+```
+
+For a full review and repair cycle, ask explicitly for changes and a push.
+
+```text
+$claude-cross-review github PR #123. Fix confirmed issues, test and push to the PR branch.
+Reply in each thread and post Claude Code's follow-up review. Leave threads open.
+```
+
+This mode requires a GitHub connection with permission to comment. The
+[posting procedure](./skills/claude-cross-review/references/github_review.md)
+distinguishes Claude Code findings from the calling agent's replies.
+It runs on demand without GitHub Actions.
 
 The helper previews the patch locally. Sending it uses your Claude account and shares the selected diff with the provider.
 
