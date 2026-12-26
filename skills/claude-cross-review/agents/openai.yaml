@@ -1,0 +1,4 @@
+interface:
+  display_name: "Claude Cross-Review"
+  short_description: "Review selected Git changes with Claude Code"
+  default_prompt: "Use $claude-cross-review to get a Claude Code review of my changes and verify the findings."
