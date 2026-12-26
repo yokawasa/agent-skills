@@ -22,6 +22,9 @@ npx skills add yokawasa/agent-skills --skill <skill-name>
 # Or install for a specific agent (Claude Code, Codex, etc.)
 npx skills add yokawasa/agent-skills --skill <skill-name> -a claude-code
 npx skills add yokawasa/agent-skills --skill <skill-name> -a codex
+
+# To use skill across all projects, add `-g`
+npx skills add yokawasa/agent-skills --skill <skill-name> -a codex -g
 ```
 
 For example, to install the `digital-agency-api-guide` skill:
