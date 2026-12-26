@@ -2,7 +2,7 @@ name: Claude Code PR Review
 
 on:
   pull_request:
-    types: [opened, ready_for_review, reopened]
+    types: [opened, ready_for_review, reopened, synchronize]
     # Optional: Only run on specific file changes
     # paths:
     #   - "src/**/*.ts"
@@ -18,23 +18,28 @@ jobs:
     #   github.event.pull_request.user.login == 'new-developer' ||
     #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
 
+    # Recheck updates only on non-draft branches in this repository.
+    if: >-
+      github.event.action != 'synchronize' ||
+      (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
       issues: read
-      id-token: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Run Claude Code Review
         id: claude-review
         uses: anthropics/claude-code-action@v1
         with:
+          github_token: ${{ github.token }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             REPO: ${{ github.repository }}
@@ -72,3 +77,24 @@ jobs:
           # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
           # or https://code.claude.com/docs/en/cli-reference for available options
 
+      - name: Classify Claude failure without printing private output
+        if: failure() && steps.claude-review.outcome == 'failure'
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/claude-execution-output.json"
+          if [[ ! -s "$report" ]]; then
+            echo "::notice::No Claude execution report available"
+            exit 0
+          fi
+          jq -rs '
+            [.. | objects | select(.type == "result" or .type == "assistant")
+             | (.error, .result, .message.content[]?.text) | strings] | join(" ") |
+            if test("expired|revoked"; "i") then "Claude credentials expired or revoked"
+            elif test("401|unauthori|authenticat|invalid.*(key|token)|log[ -]?in"; "i") then "Claude authentication failed"
+            elif test("429|rate.limit|usage.limit|quota|credit|billing"; "i") then "Claude usage or billing limit"
+            elif test("model.*(invalid|access|not|unavailable)|404"; "i") then "Claude model unavailable"
+            elif test("403|forbidden|permission"; "i") then "Claude access denied"
+            elif test("overloaded|timeout|connection|529|503"; "i") then "Claude service or connection error"
+            else "Unclassified Claude execution failure" end |
+            "::notice::" + .
+          ' "$report" 2>/dev/null || echo "::notice::Unreadable Claude execution report"

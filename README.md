@@ -8,6 +8,7 @@ The following table lists the skills currently available in this repository. Mor
 
 | Skill Name | Description |
 |------------|----------------------------------------------------------------------------------|
+| [claude-cross-review](./skills/claude-cross-review) | Ask Claude Code for an independent review of selected Git changes, then verify findings in your coding agent. Requires Python 3.9+ and an authenticated Claude Code CLI. |
 | [digital-agency-api-guide](./skills/digital-agency-api-guide) | A skill for supporting Web API design, review, and specification generation based on the Digital Agency’s “[API Technical Guidebook (デジタル庁「APIテクニカルガイドブック」)](https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/fe5f0631-c978-42db-8416-6759cfa7e53a/f6ca1b7b/20241001_policies_development_management_outline_04.pdf)” published on Sept 30, 2024.|
 | [japanese-tech-writing](./skills/japanese-tech-writing) | Writing and editing norms for Japanese technical documents (book chapters, articles, explainers) — formatting, paragraph-level argument structure, rigor, reader load, voice, restraint in rhetoric, and avoiding LLM-sounding filler. Based on [k16shikano's original SKILL.md](https://gist.github.com/k16shikano/fd287c3133457c4fd8f5601d34aa817d) (Unlicense), with additional points from real editing sessions added by [@yokawasa](https://github.com/yokawasa). |
 
@@ -28,6 +29,16 @@ For example, to install the `digital-agency-api-guide` skill:
 ```bash
 npx skills add yokawasa/agent-skills --skill digital-agency-api-guide
 ```
+
+For a Claude Code review from Codex:
+
+```bash
+npx skills add yokawasa/agent-skills --skill claude-cross-review
+```
+
+Example request: `$claude-cross-review Review this branch against origin/main and verify findings without editing files.`
+
+The helper previews the patch locally. Sending it uses your Claude account and shares the selected diff with the provider.
 
 ### List Skills
 
