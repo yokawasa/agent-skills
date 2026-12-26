@@ -27,7 +27,9 @@ not flags to pass to the Python helper.
 - `github` publishes a review on one identified PR when the user explicitly
   requests this mode (e.g. `$claude-cross-review github PR #42` or
   `PR #42 を github モードでレビュー`) or asks to post the review.
-  Read the reference below before selecting the patch. Keep Claude Code tool-free in both modes.
+  Read the reference before selecting the patch. For a reply to one
+  existing thread, follow its single-thread procedure first. Skip Claude
+  unless a fresh review was requested. Keep Claude tool-free in both modes.
   The calling agent handles GitHub separately.
 
 | Reference | Contents | When to read |
@@ -88,8 +90,10 @@ analysis for Claude's response.
 the code and tests. For review-only requests, report confirmed issues with
 file locations, impact and proposed fixes. Do not edit the code. In
 `github` mode, post the initial review before making any requested fixes.
-When fixes are requested, correct confirmed issues, test, then review the
-updated patch once more. Stop if the review repeats or cannot proceed.
+When fixes are requested, correct confirmed issues and test. Re-review a
+changed patch once, even if the fixes stay local. Report unpublished
+changes and their review only in chat. On GitHub say that fixes were not
+pushed. Do not repeat an unchanged review. Stop if unable to proceed.
 Distinguish reviewed paths, exclusions, fixes, rejected findings and residual
 risks. In `github` mode, follow the reference for replies and the final
 summary. Return links to published reviews and note any failed posts.
