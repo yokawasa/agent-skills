@@ -44,13 +44,18 @@ request. Compare the result with existing discussions locally.
   repositories, branch names and head SHA. Stop on unexpected changes.
   If only the base SHA moves, continue only after verifying the same
   merge base against the pinned head. Stop if this cannot be established
-  or if a finding depends on changed base content. After an authorized push,
-  verify the expected new head and refresh the snapshot for re-review.
+  or if changed base content could affect any conclusion, including a
+  no-findings assessment. Immediately after an authorized push, repeat
+  all checks against the original snapshot, allowing only the expected
+  new head and a verified independent base advance. Verify the repositories,
+  branch names and unchanged merge base before refreshing the snapshot.
+  Stop on unexpected changes or uncertainty.
 - Use the connected account. Default to English unless the user or project
   specifies otherwise. Label reviews with the source, actual agent, phase
   and short SHA, e.g. **Claude Code review · relayed by Codex · initial · abc1234**
   or **Codex verification · follow-up · def5678**. For replies without a
-  fresh review use **Codex · reply**. Include the full PR head SHA in every
+  fresh review label the actual agent, e.g. **Codex · reply**.
+  Include the full PR head SHA in every
   body as the snapshot identifier. Only claim a review when it ran.
   Omit private details, raw logs, mentions and automation commands.
 - Match findings by path and substance across revisions, even if lines move.
@@ -82,7 +87,11 @@ interpolate untrusted content into shell commands.
 - `gh api --hostname "$host" --method POST "$pr/reviews" --input "$review_json"` with
   `event` set to `COMMENT`, full `commit_id`, `body` and optional
   `comments` containing `path`, `line`, `side` and `body`.
-- Capture the returned review ID. Use
+- Before posting or recovering from a timeout, list reviews and inline
+  comments, including replies, even if no review ID was returned.
+  Use `gh api --hostname "$host" --paginate "$pr/reviews"` and
+  `gh api --hostname "$host" --paginate "$pr/comments"`.
+- Capture the returned or recovered review ID. Use
   `gh api --hostname "$host" --paginate "$pr/reviews/$review_id/comments"` to find root
   comment IDs. For an existing reply, follow `in_reply_to_id` to its root.
 - `gh api --hostname "$host" --method POST "$pr/comments/$root_id/replies" --input "$reply_json"`
