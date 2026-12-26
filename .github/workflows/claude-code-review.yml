@@ -73,3 +73,25 @@ jobs:
           # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
           # or https://code.claude.com/docs/en/cli-reference for available options
 
+
+      - name: Classify Claude failure without printing private output
+        if: failure() && steps.claude-review.outcome == 'failure'
+        shell: bash
+        run: |
+          report="$RUNNER_TEMP/claude-execution-output.json"
+          if [[ ! -s "$report" ]]; then
+            echo "::notice::No Claude execution report available"
+            exit 0
+          fi
+          jq -rs '
+            [.. | objects | select(.type == "result" or .type == "assistant")
+             | (.error, .result, .message.content[]?.text) | strings] | join(" ") |
+            if test("expired|revoked"; "i") then "Claude credentials expired or revoked"
+            elif test("401|unauthori|authenticat|invalid.*(key|token)|log[ -]?in"; "i") then "Claude authentication failed"
+            elif test("429|rate.limit|usage.limit|quota|credit|billing"; "i") then "Claude usage or billing limit"
+            elif test("model.*(invalid|access|not|unavailable)|404"; "i") then "Claude model unavailable"
+            elif test("403|forbidden|permission"; "i") then "Claude access denied"
+            elif test("overloaded|timeout|connection|529|503"; "i") then "Claude service or connection error"
+            else "Unclassified Claude execution failure" end |
+            "::notice::" + .
+          ' "$report" 2>/dev/null || echo "::notice::Unreadable Claude execution report"
